@@ -4,13 +4,40 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ALX Cybersecurity Career & Resources Portal</title>
+    
+    <!-- Fonts & Scripts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        alx: {
+                            navy: '#002b56',
+                            dark: '#001a35',
+                            green: '#05F283',
+                            lightGreen: '#e6fdf2',
+                            accent: '#0052a3',
+                            slate: '#0f172a'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    
     <style>
         body { 
             font-family: 'Poppins', sans-serif; 
@@ -19,1096 +46,929 @@
             position: relative;
         }
         
-        /* Fixed full-page watermark background using Alx black transparent.png */
+        /* Fixed full-page watermark background styling */
         .page-watermark {
             position: fixed;
             top: 0;
             left: 0;
             right: 0;
             bottom: 0;
-            background-image: url('asset/images/Alx black transparent.png');
-            background-position: center;
-            background-repeat: no-repeat;
-            background-size: 40% auto;
-            opacity: 0.04;
+            background-image: radial-gradient(#002b56 0.75px, transparent 0.75px), radial-gradient(#05F283 0.75px, #f8fafc 0.75px);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+            opacity: 0.25;
             pointer-events: none;
             z-index: 0;
         }
 
-        .animate-in { animation: fadeIn 0.4s ease-out forwards; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-in { animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #f1f1f1; }
-        ::-webkit-scrollbar-thumb { background: #002b56; border-radius: 10px; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #002b56; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #05F283; }
         
         .role-content {
             transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease-in;
-            overflow: hidden;
+        }
+
+        .standard-card {
+            transition: all 0.25s ease-in-out;
+            border: 1px solid #e2e8f0;
         }
 
         .standard-card:hover {
             border-color: #05F283;
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px -10px rgba(0, 43, 86, 0.12);
+        }
+
+        .quiz-option {
+            transition: all 0.2s ease;
         }
 
         .quiz-option:hover {
             border-color: #002b56;
-            background-color: #f8fafc;
+            background-color: #f1f5f9;
+        }
+
+        .gradient-banner {
+            background: linear-gradient(135deg, #001a35 0%, #002b56 60%, #004080 100%);
+        }
+
+        .glass-badge {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
     </style>
 </head>
-<body class="text-slate-900">
+<body class="text-slate-900 antialiased selection:bg-alx-green selection:text-alx-navy">
     
-    <!-- Render the custom fixed background watermark container -->
+    <!-- Render the custom background watermark container -->
     <div class="page-watermark"></div>
 
     <div id="root" class="relative z-10"></div>
 
     <script type="text/babel">
-        const { useState, useEffect, useRef } = React;
+        const { useState, useEffect, useMemo } = React;
         
-        const iconPaths = {
-            compass: (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="12" r="10"/>
-                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
-                </g>
-            ),
-            "trending-up": (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="23 6 13.5 16 8.5 11 1 21"/>
-                    <polyline points="17 6 23 6 23 12"/>
-                </g>
-            ),
-            wrench: (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
-                </g>
-            ),
-            brain: (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.44 2.5 2.5 0 0 1 0-3.12 3 3 0 0 1 0-4.88 2.5 2.5 0 0 1 0-3.12A2.5 2.5 0 0 1 9.5 2Z"/>
-                    <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.44 2.5 2.5 0 0 0 0-3.12 3 3 0 0 0 0-4.88 2.5 2.5 0 0 0 0-3.12A2.5 2.5 0 0 0 14.5 2Z"/>
-                </g>
-            ),
-            "check-square": (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="9 11 12 14 22 4"/>
-                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
-                </g>
-            ),
-            briefcase: (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
-                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
-                </g>
-            ),
-            shield: (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                </g>
-            ),
-            zap: (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-                </g>
-            ),
-            scale: (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <line x1="12" y1="2" x2="12" y2="22"/>
-                    <line x1="5" y1="7" x2="19" y2="7"/>
-                    <path d="M5 7H2l3 9h4l3-9H9"/>
-                    <path d="M19 7h-2l3 9h-4l3-9h-9"/>
-                </g>
-            ),
-            terminal: (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="4 17 10 11 4 5"/>
-                    <line x1="12" y1="19" x2="20" y2="19"/>
-                </g>
-            ),
-            "alert-circle": (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="12" r="10"/>
-                    <line x1="12" y1="8" x2="12" y2="12"/>
-                    <line x1="12" y1="16" x2="12.01" y2="16"/>
-                </g>
-            ),
-            book: (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-                    <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5v-15z"/>
-                </g>
-            ),
-            award: (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="8" r="7"/>
-                    <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>
-                </g>
-            ),
-            linkedin: (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/>
-                    <rect x="2" y="9" width="4" height="12"/>
-                    <circle cx="4" cy="4" r="2"/>
-                </g>
-            ),
-            lock: (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                </g>
-            ),
-            "chevron-right": (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="9 18 15 12 9 6"/>
-                </g>
-            ),
-            plus: (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <line x1="12" y1="5" x2="12" y2="19"/>
-                    <line x1="5" y1="12" x2="19" y2="12"/>
-                </g>
-            ),
-            minus: (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <line x1="5" y1="12" x2="19" y2="12"/>
-                </g>
-            ),
-            "external-link": (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                    <polyline points="15 3 21 3 21 9"/>
-                    <line x1="10" y1="14" x2="21" y2="3"/>
-                </g>
-            ),
-            "check-circle": (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                    <polyline points="22 4 12 14.01 9 11.01"/>
-                </g>
-            ),
-            rocket: (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 2L2 22l9-4 9 4L12 2z"/>
-                </g>
-            ),
-            globe: (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="12" r="10"/>
-                    <line x1="2" y1="12" x2="22" y2="12"/>
-                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-                </g>
-            ),
-            database: (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <ellipse cx="12" cy="5" rx="9" ry="3"/>
-                    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
-                    <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/>
-                </g>
-            ),
-            activity: (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-                </g>
-            ),
-            smile: (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="12" r="10"/>
-                    <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
-                    <line x1="9" y1="9" x2="9.01" y2="9"/>
-                    <line x1="15" y1="9" x2="15.01" y2="9"/>
-                </g>
-            ),
-            megaphone: (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M11 5L6 9H2v6h4l5 4V5z"/>
-                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-                </g>
-            ),
-            help: (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="12" r="10"/>
-                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
-                    <line x1="12" y1="17" x2="12.01" y2="17"/>
-                </g>
-            ),
-            wallet: (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="2" y="4" width="20" height="16" rx="2"/>
-                    <line x1="12" y1="4" x2="12" y2="20"/>
-                </g>
-            ),
-            handshake: (
-                <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                    <circle cx="8.5" cy="7" r="4"/>
-                    <line x1="20" y1="8" x2="20" y2="14"/>
-                    <line x1="23" y1="11" x2="17" y2="11"/>
-                </g>
-            )
-        };
-
-        const Icon = ({ name, size = 18, className = "" }) => {
-            const svgContent = iconPaths[name] || (
-                <g fill="none" stroke="currentColor" strokeWidth="2">
-                    <circle cx="12" cy="12" r="10" />
-                </g>
-            );
-
-            return (
-                <svg 
-                    viewBox="0 0 24 24" 
-                    width={size} 
-                    height={size} 
-                    className={`inline-block shrink-0 ${className}`}
-                >
-                    {svgContent}
-                </svg>
-            );
-        };
-
-        const RoleItem = ({ title, desc, salaries, currency, certs }) => {
-            const [isOpen, setIsOpen] = useState(false);
-            
-            const salaryText = salaries && salaries.ngn && salaries.usd
-                ? (currency === 'NGN' 
-                    ? `₦${(salaries.ngn / 1000000).toFixed(1)}M / year`
-                    : `$${(salaries.usd / 1000).toFixed(0)}k / year`)
-                : "Salary TBD";
-
-            return (
-                <div className="border-b border-slate-100 last:border-0">
-                    <button 
-                        onClick={() => setIsOpen(!isOpen)}
-                        className="w-full flex items-center justify-between py-3.5 group text-left hover:bg-slate-50/80 px-3 rounded-lg transition-all"
-                    >
-                        <div className="flex items-center gap-3">
-                            <div className={`w-2 h-2 rounded-full transition-all duration-300 ${isOpen ? 'bg-emerald-400 scale-150' : 'bg-slate-300'}`} />
-                            <span className={`text-xs md:text-sm font-semibold transition-colors ${isOpen ? 'text-[#002b56]' : 'text-slate-600'}`}>{title}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <span className="text-[10px] md:text-xs font-semibold px-2 py-0.5 bg-slate-100 rounded text-slate-500 whitespace-nowrap">{salaryText}</span>
-                            <Icon name={isOpen ? "minus" : "plus"} size={14} className="text-slate-400" />
-                        </div>
-                    </button>
-                    <div className={`role-content transition-all duration-300 ${isOpen ? 'max-h-96 opacity-100 mb-4' : 'max-h-0 opacity-0'}`}>
-                        <div className="ml-7 mr-2 p-4 bg-white rounded-lg border-l-4 border-[#05F283] shadow-sm space-y-3">
-                            <p className="text-[11px] md:text-xs text-slate-600 leading-relaxed font-medium">
-                                {desc}
-                            </p>
-                            <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
-                                <span><strong>Milestones/Certs:</strong> {certs || "None Required"}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            );
-        };
-
-        const PathfinderQuiz = () => {
-            const [step, setStep] = useState(0);
-            const [scores, setScores] = useState({ D: 0, O: 0, S: 0 });
-            const [result, setResult] = useState(null);
-
-            const questions = [
-                {
-                    q: "When reviewing complex software, where do your eyes drift first?",
-                    options: [
-                        { text: "The network config and sanitization layers to ensure no entry point is exposed.", type: "D" },
-                        { text: "Flaws in structural parsing logic to inject unauthorized payloads.", type: "O" },
-                        { text: "Licensing agreements, internal access governance logs, and structural checklists.", type: "S" }
-                    ]
-                },
-                {
-                    q: "What project scenario sounds most engaging to you?",
-                    options: [
-                        { text: "Setting up automated SIEM triggers to block automated bot brute-forcing in real time.", type: "D" },
-                        { text: "Analyzing an API endpoint to find security gaps and exploit logic patterns.", type: "O" },
-                        { text: "Drafting a localized privacy workflow that adheres strictly to global standards like GDPR/NDPR.", type: "S" }
-                    ]
-                },
-                {
-                    q: "A high-severity zero-day exploit is disclosed globally. What is your action plan?",
-                    options: [
-                        { text: "Immediately audit system logs to track potential compromises and apply structural patches.", type: "D" },
-                        { text: "Analyze the POC code structure to see how it can be bypassed on various frameworks.", type: "O" },
-                        { text: "Assess legal vulnerabilities, verify business liabilities, and formulate response communication templates.", type: "S" }
-                    ]
-                },
-                {
-                    q: "What is your primary design philosophy for digital environments?",
-                    options: [
-                        { text: "Zero-Trust: Limit individual authorizations and isolate modular containers completely.", type: "D" },
-                        { text: "Assume Compromise: Explore the system from an adversary perspective to identify weak links.", type: "O" },
-                        { text: "Process Integrity: Formulate standard procedures and training rules to stop human errors.", type: "S" }
-                    ]
-                },
-                {
-                    q: "Which publication or educational track interests you the most?",
-                    options: [
-                        { text: "Blue Team Handbook and Advanced Defensive Event Correlation techniques.", type: "D" },
-                        { text: "Build guidelines for automated offensive scanners or API fuzzing utilities.", type: "O" },
-                        { text: "Governance strategies, legal compliance workflows, and digital risk metrics.", type: "S" }
-                    ]
-                }
-            ];
-
-            const handleAnswer = (type) => {
-                const newScores = { ...scores, [type]: scores[type] + 1 };
-                setScores(newScores);
-                if (step < questions.length - 1) {
-                    setStep(step + 1);
-                } else {
-                    const top = Object.keys(newScores).reduce((a, b) => newScores[a] > newScores[b] ? a : b);
-                    setResult(top);
-                }
+        // SVG Icons Map
+        const Icon = ({ name, className = "w-5 h-5" }) => {
+            const icons = {
+                compass: (
+                    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+                    </svg>
+                ),
+                "trending-up": (
+                    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="23 6 13.5 16 8.5 11 1 21"/>
+                        <polyline points="17 6 23 6 23 12"/>
+                    </svg>
+                ),
+                wrench: (
+                    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                    </svg>
+                ),
+                brain: (
+                    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.44 2.5 2.5 0 0 1 0-3.12 3 3 0 0 1 0-4.88 2.5 2.5 0 0 1 0-3.12A2.5 2.5 0 0 1 9.5 2Z"/>
+                        <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.44 2.5 2.5 0 0 0 0-3.12 3 3 0 0 0 0-4.88 2.5 2.5 0 0 0 0-3.12A2.5 2.5 0 0 0 14.5 2Z"/>
+                    </svg>
+                ),
+                "check-square": (
+                    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="9 11 12 14 22 4"/>
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                    </svg>
+                ),
+                briefcase: (
+                    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                    </svg>
+                ),
+                shield: (
+                    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                ),
+                zap: (
+                    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                    </svg>
+                ),
+                book: (
+                    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                    </svg>
+                ),
+                award: (
+                    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="8" r="7"/>
+                        <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>
+                    </svg>
+                ),
+                search: (
+                    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                ),
+                chevronDown: (
+                    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                ),
+                external: (
+                    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                        <polyline points="15 3 21 3 21 9"/>
+                        <line x1="10" y1="14" x2="21" y2="3"/>
+                    </svg>
+                ),
+                check: (
+                    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                ),
+                copy: (
+                    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                )
             };
+            return icons[name] || <span className="inline-block w-4 h-4 bg-gray-400 rounded-full"></span>;
+        };
 
-            const resetQuiz = () => {
-                setScores({ D: 0, O: 0, S: 0 });
-                setResult(null);
-                setStep(0);
-            };
-
-            if (result) {
-                return (
-                    <div key="quiz-result" className="bg-[#002b56] text-white p-8 rounded-3xl text-center animate-in shadow-xl">
-                        <Icon name="award" size={48} className="mx-auto mb-4 text-[#05F283]" />
-                        <h3 className="text-xl font-bold mb-2">Your Career Path: 
-                            {result === 'D' ? ' Defensive (Blue Team)' : result === 'O' ? ' Offensive (Red Team)' : ' Strategic & GRC Audit'}
-                        </h3>
-                        <p className="text-slate-300 text-xs mb-6 leading-relaxed">
-                            {result === 'D' ? 'You belong in defensive operations: correlating logs, hunting system anomalies, and hardening corporate structures.' : 
-                             result === 'O' ? 'You excel at active exploratory tactics: penetrative auditing, model red teaming, and proving technical impact.' : 
-                             'You thrive in governance: implementing compliance, designing standard operating guidelines, and acting as a legal protector.'}
-                        </p>
-                        <button onClick={resetQuiz} className="text-xs font-bold text-[#05F283] underline uppercase tracking-widest hover:text-white transition-colors">Restart Pathfinder</button>
-                    </div>
-                );
+        const CAREER_ROLES = [
+            {
+                id: 'soc-analyst',
+                title: 'SOC Analyst (L1/L2)',
+                category: 'Defensive (Blue Team)',
+                level: 'Entry - Intermediate',
+                salary: { africa: '$18k - $38k', remote: '$55k - $95k', us: '$75k - $110k' },
+                badgeColor: 'bg-blue-100 text-blue-800 border-blue-200',
+                description: 'First line of defense monitoring enterprise SIEM alerts, triaging incidents, and performing initial threat analysis.',
+                responsibilities: [
+                    'Monitor SIEM (Splunk, Microsoft Sentinel) logs for anomalous behavior.',
+                    'Analyze suspicious emails, phishing attempts, and malware indicators.',
+                    'Escalate verified security incidents to L3 responders or Threat Hunters.',
+                    'Maintain and refine incident response documentation & playbooks.'
+                ],
+                keySkills: ['SIEM / Log Analysis', 'Wireshark & PCAP', 'Threat Intelligence', 'MITRE ATT&CK', 'Phishing Triage'],
+                certs: ['CompTIA Security+', 'CySA+', 'BJA (Blue Team Level 1)'],
+                labs: ['TryHackMe SOC Level 1', 'CyberDefenders', 'LetsDefend.io']
+            },
+            {
+                id: 'pen-tester',
+                title: 'Penetration Tester / Ethical Hacker',
+                category: 'Offensive (Red Team)',
+                level: 'Intermediate - Senior',
+                salary: { africa: '$22k - $50k', remote: '$65k - $125k', us: '$90k - $145k' },
+                badgeColor: 'bg-rose-100 text-rose-800 border-rose-200',
+                description: 'Simulate real-world adversary attacks to identify and exploit vulnerabilities before malicious actors do.',
+                responsibilities: [
+                    'Conduct vulnerability assessments and network/web penetration tests.',
+                    'Exploit misconfigurations, SQLi, XSS, and Active Directory flaws.',
+                    'Draft executive and technical remediation reports for engineering teams.',
+                    'Develop custom scripts (Python, Bash, PowerShell) for automated audits.'
+                ],
+                keySkills: ['Burp Suite', 'Metasploit & Nmap', 'Web Security (OWASP Top 10)', 'Active Directory Pentesting', 'Python Scripting'],
+                certs: ['eJPT (eLearnSecurity)', 'OSCP (OffSec)', 'CompTIA PenTest+'],
+                labs: ['Hack The Box', 'TryHackMe Offensive Path', 'PortSwigger Academy']
+            },
+            {
+                id: 'cloud-security',
+                title: 'Cloud Security Engineer',
+                category: 'Engineering & Ops',
+                level: 'Intermediate - Senior',
+                salary: { africa: '$28k - $60k', remote: '$75k - $140k', us: '$110k - $170k' },
+                badgeColor: 'bg-purple-100 text-purple-800 border-purple-200',
+                description: 'Design, deploy, and safeguard multi-cloud infrastructure (AWS, Azure, GCP) using Infrastructure as Code (IaC) and identity controls.',
+                responsibilities: [
+                    'Configure IAM least-privilege policies, SCPs, and KMS encryption.',
+                    'Audit Terraform/CloudFormation templates for misconfigurations.',
+                    'Deploy Cloud Workload Protection Platforms (CWPP) & CSPM tools.',
+                    'Secure Kubernetes clusters, Docker containers, and CI/CD pipelines.'
+                ],
+                keySkills: ['AWS / Azure Security', 'Terraform / IaC', 'Kubernetes Security', 'IAM Governance', 'Docker Scanning'],
+                certs: ['AWS Certified Security Specialty', 'AZ-500 Azure Security', 'CCSP'],
+                labs: ['Cloud Academy Labs', 'AWS Skill Builder', 'KubeSim']
+            },
+            {
+                id: 'grc-specialist',
+                title: 'GRC Specialist (Governance, Risk & Compliance)',
+                category: 'Governance & Strategy',
+                level: 'Entry - Senior',
+                salary: { africa: '$20k - $45k', remote: '$60k - $115k', us: '$85k - $135k' },
+                badgeColor: 'bg-amber-100 text-amber-800 border-amber-200',
+                description: 'Ensure enterprise alignment with international cybersecurity frameworks, manage vendor risk, and conduct internal audits.',
+                responsibilities: [
+                    'Perform third-party risk assessments and gap analyses.',
+                    'Map organizational policies to ISO 27001, NIST CSF, and SOC 2.',
+                    'Facilitate regulatory audits and data protection compliance (GDPR, NDPR).',
+                    'Conduct security awareness training and tabletop exercises.'
+                ],
+                keySkills: ['ISO 27001 / NIST CSF', 'Risk Assessment', 'SOC 2 Auditing', 'Policy Drafting', 'Regulatory Frameworks'],
+                certs: ['CISA', 'CRISC', 'ISO 27001 Lead Implementer'],
+                labs: ['NIST CSF Workshop Labs', 'Isaca Virtual Seminars']
+            },
+            {
+                id: 'devsecops-engineer',
+                title: 'DevSecOps Engineer',
+                category: 'Engineering & Ops',
+                level: 'Intermediate - Senior',
+                salary: { africa: '$30k - $65k', remote: '$80k - $150k', us: '$120k - $180k' },
+                badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                description: 'Embed automated security controls, SAST/DAST scanners, and secrets management directly into CI/CD build pipelines.',
+                responsibilities: [
+                    'Integrate Snyk, Trivy, or SonarQube into GitHub Actions / GitLab CI.',
+                    'Enforce container image signing and dependency vulnerability scanning.',
+                    'Automate secret detection to prevent hardcoded credentials in git.',
+                    'Collaborate with developers to remediate code security vulnerabilities.'
+                ],
+                keySkills: ['CI/CD Pipeline Integration', 'SAST / DAST Tools', 'Docker & Helm Security', 'GitOps & Secret Mgmt', 'Python / Go'],
+                certs: ['Certified DevSecOps Professional (CDP)', 'CKA / CKS', 'GitHub Actions Sec'],
+                labs: ['Practical DevSecOps', 'Katacoda / Killercoda']
             }
+        ];
 
-            return (
-                <div key={`quiz-step-${step}`} className="bg-white p-6 rounded-3xl shadow-md border border-slate-100 animate-in">
-                    <div className="flex justify-between items-center mb-4">
-                        <h3 className="font-bold text-[#002b56] text-sm flex items-center gap-1.5">
-                            <Icon name="compass" size={16} className="text-[#564887]" />
-                            Career Pathfinder Engine
-                        </h3>
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest bg-slate-50 px-2.5 py-1 rounded-full">Question {step + 1} of 5</span>
-                    </div>
-                    <p className="text-xs font-semibold text-slate-700 mb-4 leading-relaxed">{questions[step].q}</p>
-                    <div className="space-y-2">
-                        {questions[step].options.map((opt, i) => (
-                            <button 
-                                key={i} 
-                                onClick={() => handleAnswer(opt.type)}
-                                className="w-full text-left p-3.5 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 transition-all quiz-option"
-                            >
-                                {opt.text}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-            );
-        };
+        const TOOLS_DATA = [
+            { name: 'Wireshark', category: 'Packet Analysis', level: 'Beginner', link: 'https://www.wireshark.org', desc: 'The world\'s foremost open-source network protocol analyzer.' },
+            { name: 'Burp Suite Community', category: 'Web Pentesting', level: 'Beginner - Intermediate', link: 'https://portswigger.net/burp', desc: 'Industry-standard proxy tool for inspecting and testing web applications.' },
+            { name: 'Splunk Free / Enterprise', category: 'SIEM & Logging', level: 'Intermediate', link: 'https://www.splunk.com', desc: 'Search, analyze, and visualize machine data for threat detection.' },
+            { name: 'Nmap', category: 'Network Scanning', level: 'Beginner', link: 'https://nmap.org', desc: 'Free utility for network discovery, port auditing, and vulnerability checks.' },
+            { name: 'Trivy / Snyk', category: 'DevSecOps / Scanning', level: 'Intermediate', link: 'https://trivy.dev', desc: 'Comprehensive vulnerability scanner for container images and IaC.' },
+            { name: 'OpenVPN / WireGuard', category: 'Network Security', level: 'Beginner', link: 'https://openvpn.net', desc: 'Secure tunneling protocols used to connect safely to target lab environments.' }
+        ];
 
-        const App = () => {
-            const [activeTab, setActiveTab] = useState('map');
-            const [currency, setCurrency] = useState('NGN');
-            
-            /* State-driven subtask completed list to power our checklist progress bar */
-            const [checkedSubtasks, setCheckedSubtasks] = useState({});
-
-            const careerData = [
-                {
-                    level: "Level 1: Entry Foundations (0-2 Years Experience)",
-                    desc: "Operational Gatekeepers & Core Practitioners",
-                    tracks: [
-                        {
-                            name: "Defensive Operations", icon: "shield", color: "border-[#27DEF2]",
-                            roles: [
-                                { 
-                                    title: "Junior SOC Analyst", 
-                                    desc: "First line of protection. Monitors dynamic alerting dashboards, triages events, analyzes system anomalies, and escalates active breaches.",
-                                    salaries: { usd: 75000, ngn: 3600000 },
-                                    certs: "CompTIA Security+, Blue Team Level 1 (BTL1)"
-                                },
-                                { 
-                                    title: "Email Security Specialist", 
-                                    desc: "Protects enterprise communication channels. Performs packet header analysis, validates SPF/DKIM/DMARC configurations, and stops complex BEC/phishing campaigns.",
-                                    salaries: { usd: 68000, ngn: 3000000 },
-                                    certs: "Phishing Forensics Cert, SC-900 Microsoft Security"
-                                },
-                                { 
-                                    title: "IAM Analyst", 
-                                    desc: "Access controller. Implements least-privilege profiles, designs dynamic multi-factor processes, and audits general directory services.",
-                                    salaries: { usd: 70000, ngn: 2800000 },
-                                    certs: "Okta Certified Professional, Microsoft Identity SC-300"
-                                }
-                            ],
-                            certs: "Security+, BTL1"
-                        },
-                        {
-                            name: "Offensive Validation", icon: "zap", color: "border-[#FF5347]",
-                            roles: [
-                                { 
-                                    title: "Junior Vulnerability Scout", 
-                                    desc: "Orchestrates automated scanning infrastructure (Nessus/Tenable), maps exposures, categorizes CVSS risk ratings, and files remediation tickets.",
-                                    salaries: { usd: 72000, ngn: 3200000 },
-                                    certs: "CompTIA PenTest+, Qualys Certified Specialist"
-                                },
-                                { 
-                                    title: "OSINT Researcher", 
-                                    desc: "Information gatherer. Mines public metadata registries, domain details, leaky GitHub codebases, and exposed records to identify external exposure paths.",
-                                    salaries: { usd: 65000, ngn: 2400000 },
-                                    certs: "OSIP (Certified OSINT Practitioner), SEC487"
-                                },
-                                { 
-                                    title: "Junior Penetration Auditor", 
-                                    desc: "Performs focused assessments on internal corporate staging assets. Documents code issues and provides proof-of-concept exploits to engineering teams.",
-                                    salaries: { usd: 78000, ngn: 3600000 },
-                                    certs: "eJPT (eLearnSecurity Junior Penetration Tester)"
-                                }
-                            ],
-                            certs: "eJPT, PenTest+"
-                        },
-                        {
-                            name: "Strategic & Governance", icon: "scale", color: "border-[#564887]",
-                            roles: [
-                                { 
-                                    title: "GRC Analyst (Entry)", 
-                                    desc: "Translates technical configurations into policy documentation. Coordinates compliance reviews against GDPR, ISO 27001, and NDPR.",
-                                    salaries: { usd: 70000, ngn: 3000000 },
-                                    certs: "CompTIA Security+, Certified in Cybersecurity (ISC2)"
-                                },
-                                { 
-                                    title: "Policy & Technical Writer", 
-                                    desc: "Bridges engineering with operations. Authors readable corporate acceptable-use rulebooks, remote-access guidelines, and incident playbooks.",
-                                    salaries: { usd: 65000, ngn: 2400000 },
-                                    certs: "ITIL Foundation, Technical Writer Professional Credential"
-                                }
-                            ],
-                            certs: "ISC2 CC, Sec+"
-                        }
-                    ]
-                },
-                {
-                    level: "Level 2: Intermediate Mastery (2-5 Years Experience)",
-                    desc: "Advanced Technical Architects & Systems Analysts",
-                    tracks: [
-                        {
-                            name: "Defensive Operations", icon: "terminal", color: "border-[#27DEF2]",
-                            roles: [
-                                { 
-                                    title: "Malware Analyst & Reverse Engineer", 
-                                    desc: "Executes behavior testing inside protected virtual sandboxes to dissect hostile payloads, trace memory hooks, and export threat indicators.",
-                                    salaries: { usd: 125000, ngn: 6600000 },
-                                    certs: "SANS FOR610 (GREM), Certified Reverse Engineer"
-                                },
-                                { 
-                                    title: "Incident Responder", 
-                                    desc: "Emergency action manager. Eradicates active infections, coordinates real-time endpoint isolations, and blocks malicious pivot actions.",
-                                    salaries: { usd: 118000, ngn: 6000000 },
-                                    certs: "GCIH (GIAC Incident Handler), Certified Incident Handler (EC-Council)"
-                                },
-                                { 
-                                    title: "Digital Forensics Investigator", 
-                                    desc: "Uncovers digital traces. Recovers artifact evidence from drive blocks, maps memory dumps, and maintains chain-of-custody logs for legal scenarios.",
-                                    salaries: { usd: 115000, ngn: 5400000 },
-                                    certs: "CHFI (Computer Hacking Forensic Investigator), GCFE"
-                                }
-                            ],
-                            certs: "GCIH, GREM, CySA+"
-                        },
-                        {
-                            name: "Offensive Validation", icon: "brain", color: "border-[#FF5347]",
-                            roles: [
-                                { 
-                                    title: "Ethical Hacker / Lead PenTester", 
-                                    desc: "Simulates complex real-world threat actors against live production endpoints, internal directories, and wireless arrays to assess actual risk profile.",
-                                    salaries: { usd: 130000, ngn: 7200000 },
-                                    certs: "OSCP (Offensive Security Certified Professional), PNPT"
-                                },
-                                { 
-                                    title: "API Security Specialist", 
-                                    desc: "Secures transactional data routes. Audits OAuth linkages, discovers broken object level authorizations (BOLA), and implements protection configurations.",
-                                    salaries: { usd: 120000, ngn: 6000000 },
-                                    certs: "Certified API Security Professional (CASP)"
-                                }
-                            ],
-                            certs: "OSCP, PNPT"
-                        },
-                        {
-                            name: "Strategic & Governance", icon: "lock", color: "border-[#564887]",
-                            roles: [
-                                { 
-                                    title: "Data Privacy Specialist (DPO)", 
-                                    desc: "Ensures legal processing practices for user data. Manages regulatory alignment audits and reports structural risk maps to executive boards.",
-                                    salaries: { usd: 110000, ngn: 5400000 },
-                                    certs: "CIPP/E, CIPM"
-                                },
-                                { 
-                                    title: "Information Security Auditor", 
-                                    desc: "Systematically audits technical access registers, ledger rules, and backup structures against SOC2, ISO27001, and NIST baselines.",
-                                    salaries: { usd: 105000, ngn: 5000000 },
-                                    certs: "CISA, ISO 27001 Lead Auditor"
-                                }
-                            ],
-                            certs: "CIPP, CISA, ISO-LA"
-                        }
-                    ]
-                },
-                {
-                    level: "Level 3: Core Specialized Engineering (15 Detailed Roles)",
-                    desc: "Advanced Niche Blueprints & Interactive Deep-Dives",
-                    tracks: [
-                        {
-                            name: "Advanced Defensive", icon: "activity", color: "border-[#27DEF2]",
-                            roles: [
-                                { title: "AI/ML Engineer", desc: "Building, deploying and securing large language neural models and automated operations.", salaries: { usd: 175000, ngn: 7200000 }, certs: "AWS Machine Learning, Google Cloud MLE" },
-                                { title: "Cloud Architect", desc: "Designing scalable cloud networks and enforcing IAM least-privilege containers on AWS and Azure.", salaries: { usd: 168000, ngn: 6600000 }, certs: "AWS Solutions Architect Pro, CCSP" },
-                                { title: "Cybersecurity Specialist", desc: "Hardening system vectors and monitoring multi-platform security alerts.", salaries: { usd: 152000, ngn: 5400000 }, certs: "CISSP, CompTIA Security+" },
-                                { title: "DevOps / SRE", desc: "Orchestrating high-availability deployment pipelines and managing secure secrets configuration.", salaries: { usd: 158000, ngn: 6000000 }, certs: "AWS DevOps Pro, Certified Kubernetes Admin" },
-                                { title: "Data Engineer", desc: "Enforcing clean, encrypted multi-tiered streaming data warehouses using Spark and Snowflake.", salaries: { usd: 145000, ngn: 4800000 }, certs: "SnowPro Core, Azure Data Engineer" }
-                            ],
-                            certs: "AWS Pro, CISSP, SRE-1"
-                        },
-                        {
-                            name: "Advanced Offensive & App", icon: "terminal", color: "border-[#FF5347]",
-                            roles: [
-                                { title: "Full Stack Developer", desc: "Developing secure backend web services, relational APIs, and functional reactive components.", salaries: { usd: 130000, ngn: 4200000 }, certs: "Meta Full Stack Developer, AWS Developer" },
-                                { title: "Mobile Dev (Swift/Kotlin)", desc: "Securing end-to-end communication on iOS/Android native structures.", salaries: { usd: 125000, ngn: 4800000 }, certs: "Google Associate Android, Apple Developer" },
-                                { title: "Frontend Engineer", desc: "Configuring high-performance Next.js interfaces with optimal UX/UI speeds.", salaries: { usd: 120000, ngn: 3600000 }, certs: "UX Design Alliance, Next.js Cert" },
-                                { title: "Backend Architect", desc: "Engineering high-concurrency Go services and optimizing transactional DB consistency.", salaries: { usd: 155000, ngn: 5400000 }, certs: "AWS Certified Developer, Oracle Java SE" },
-                                { title: "AI Safety Engineer", desc: "Conducting prompt injection mitigations and adversarial alignment testing.", salaries: { usd: 190000, ngn: 7800000 }, certs: "CAIS AI Safety Specialist" }
-                            ],
-                            certs: "OSCP, Google/Apple SDK"
-                        },
-                        {
-                            name: "Frontier Infrastructure", icon: "database", color: "border-[#564887]",
-                            roles: [
-                                { title: "Blockchain Engineer", desc: "Structuring immutable smart contracts, consensus rules, and decentralized directories.", salaries: { usd: 150000, ngn: 4500000 }, certs: "Certified Blockchain Expert" },
-                                { title: "QA Automation Engineer", desc: "Constructing robust Cypress/Selenium test suites to secure release builds.", salaries: { usd: 105000, ngn: 3300000 }, certs: "ISTQB Foundation" },
-                                { title: "Embedded Systems Eng", desc: "Programming real-time operating systems (RTOS) and secure hard-wired circuits.", salaries: { usd: 135000, ngn: 4200000 }, certs: "Arm Accredited Engineer" },
-                                { title: "Bioinformatician", desc: "Processing structural healthcare metadata, DNA chains, and computational scripts.", salaries: { usd: 140000, ngn: 4500000 }, certs: "Bioinformatics Board Certification" },
-                                { title: "Systems Administrator", desc: "Maintaining local servers, Active Directory domains, and secure routing protocols.", salaries: { usd: 95000, ngn: 2700000 }, certs: "RHCSA, CompTIA Network+" }
-                            ],
-                            certs: "Arm, RHCSA, Network+"
-                        }
-                    ]
-                }
-            ];
-
-            const toolkit = {
-                "Defensive Tools": [
-                    { name: "Wireshark", category: "Network Analysis", desc: "Allows deep-packet analysis of active network streams and protocol transactions.", url: "https://www.wireshark.org/" },
-                    { name: "Wazuh", category: "SIEM", desc: "Unified threat prevention, detection, monitoring, and compliance analytics platform.", url: "https://wazuh.com/" },
-                    { name: "Splunk", category: "Log Analytics", desc: "Aggregates complex system event records for telemetry and forensic tracking.", url: "https://www.splunk.com/" },
-                    { name: "Yara", category: "Malware Triage", desc: "Pattern matching tool used to classify malware based on binary signatures.", url: "https://virustotal.github.io/yara/" }
-                ],
-                "Offensive Tools": [
-                    { name: "Nmap", category: "Network Recon", desc: "The foundational utility for network mapping, port diagnostics, and active discovery.", url: "https://nmap.org/" },
-                    { name: "Burp Suite", category: "Web Pen", desc: "Interception proxy framework optimized for evaluating browser-level vulnerabilities.", url: "https://portswigger.net/burp" },
-                    { name: "John the Ripper", category: "Cracking", desc: "Rapid offline password cracker capable of processing custom hashes and rules.", url: "https://www.openwall.com/john/" },
-                    { name: "Metasploit", category: "Exploit", desc: "Standard modular penetration testing framework for verifying discovered vulnerabilities.", url: "https://www.metasploit.com/" }
-                ],
-                "Standards & Governance": [
-                    { name: "NIST CSF 2.0", category: "Framework", desc: "The core standard governing identity, defense, mitigation, detection, and restoration.", url: "https://csrc.nist.gov/" },
-                    { name: "MITRE ATT&CK", category: "Intel Matrix", desc: "Globally accessible knowledge database detailing real-world cyber adversary behaviors.", url: "https://attack.mitre.org/" },
-                    { name: "ISO/IEC 27001", category: "Standard", desc: "The global benchmark for building a modern Information Security Management System (ISMS).", url: "https://www.iso.org/standard/27001" },
-                    { name: "OWASP Top 10", category: "Web Standards", desc: "A living awareness guide outlining the most critical vulnerabilities for web apps.", url: "https://owasp.org/www-project-top-ten/" }
+        const QUIZ_QUESTIONS = [
+            {
+                id: 1,
+                question: 'When approaching a technical system, what excites you the most?',
+                options: [
+                    { text: 'Analyzing activity logs to spot intruders and stop an active breach.', category: 'soc-analyst' },
+                    { text: 'Finding hidden bugs, bypassing logins, and exploiting weaknesses.', category: 'pen-tester' },
+                    { text: 'Building resilient cloud architecture with strict permissions and code.', category: 'cloud-security' },
+                    { text: 'Organizing policies, managing risk models, and ensuring compliance.', category: 'grc-specialist' }
                 ]
+            },
+            {
+                id: 2,
+                question: 'Which work environment and style matches your personality best?',
+                options: [
+                    { text: 'High-alert investigation, shift monitoring, and fast incident containment.', category: 'soc-analyst' },
+                    { text: 'Deep research, creative puzzle solving, and breaking things legally.', category: 'pen-tester' },
+                    { text: 'Automation, cloud deployment scripts, and infrastructure management.', category: 'cloud-security' },
+                    { text: 'Stakeholder meetings, business strategy, documentation, and audits.', category: 'grc-specialist' }
+                ]
+            },
+            {
+                id: 3,
+                question: 'What is your current level or comfort with programming & scripting?',
+                options: [
+                    { text: 'Basic terminal command knowledge & reading log files.', category: 'soc-analyst' },
+                    { text: 'Comfortable scripting custom exploits in Python, Bash, or PowerShell.', category: 'pen-tester' },
+                    { text: 'Strong Infrastructure as Code (Terraform) & Docker container skills.', category: 'devsecops-engineer' },
+                    { text: 'I prefer minimal coding; I excel at risk analysis and business writing.', category: 'grc-specialist' }
+                ]
+            }
+        ];
+
+        const CHECKLIST_ITEMS = [
+            { id: 1, text: 'Set up a local HomeLab (VirtualBox / VMware with Kali Linux & Metasploitable/Security Onion).' },
+            { id: 2, text: 'Complete at least 15 TryHackMe or HackTheBox room write-ups and publish to GitHub.' },
+            { id: 3, text: 'Create a clean, public GitHub repository showcasing custom scripts (Python/Bash) or IAM templates.' },
+            { id: 4, text: 'Attain at least one foundational certification (e.g., CompTIA Security+, eJPT, or AWS Cloud Practitioner).' },
+            { id: 5, text: 'Optimize LinkedIn profile headline: "ALX Cybersecurity Scholar | Aspiring SOC Analyst / Red Teamer".' },
+            { id: 6, text: 'Participate in a CTF (Capture The Flag) event and document key solutions.' }
+        ];
+
+        function App() {
+            const [activeTab, setActiveTab] = useState('pathways');
+            const [selectedCategory, setSelectedCategory] = useState('All');
+            const [searchQuery, setSearchQuery] = useState('');
+            const [expandedRole, setExpandedRole] = useState('soc-analyst');
+            const [salaryRegion, setSalaryRegion] = useState('remote');
+            const [copiedText, setCopiedText] = useState('');
+            
+            // Quiz State
+            const [quizAnswers, setQuizAnswers] = useState({});
+            const [quizResult, setQuizResult] = useState(null);
+
+            // Portfolio Checklist State
+            const [completedTasks, setCompletedTasks] = useState(() => {
+                const saved = localStorage.getItem('alx_cyber_checklist');
+                return saved ? JSON.parse(saved) : [1];
+            });
+
+            useEffect(() => {
+                localStorage.setItem('alx_cyber_checklist', JSON.stringify(completedTasks));
+            }, [completedTasks]);
+
+            const toggleTask = (id) => {
+                setCompletedTasks(prev => 
+                    prev.includes(id) ? prev.filter(t => t !== id) : [...prev, id]
+                );
             };
 
-            const checklist = [
-                { 
-                    id: "checklist_lab",
-                    step: "Establish Home Lab Basics", 
-                    detail: "Install VirtualBox or VMware Workstation. Deploy a Kali Linux attacking module and target deliberately vulnerable systems (Metasploitable, DVWA) inside an isolated local host-only network.",
-                    resource: "Kali Installation Guide", url: "https://www.kali.org/docs/",
-                    subtasks: [
-                        "Configure VirtualBox with Host-Only isolated networking rules",
-                        "Deploy static security instance of Kali Linux virtual machine",
-                        "Host and configure Metasploitable 2 or DVWA as an isolated target host",
-                        "Execute ping, basic ARP mapping, and generic TCP SYN port scan with Nmap",
-                        "Setup Wazuh or standard Sysmon deployment to log host system operations"
-                    ]
-                },
-                { 
-                    id: "checklist_cert",
-                    step: "Complete Primary Certifications", 
-                    detail: "Study and complete the CompTIA Security+ or ISC2 Certified in Cybersecurity (CC) to establish a baseline of security terminology and standard models.",
-                    resource: "ISC2 Free CC Training Path", url: "https://www.isc2.org/Certifications/CC",
-                    subtasks: [
-                        "Enroll in the official free ISC2 Candidate and Education programs",
-                        "Study and master the five core CC modules (Principles, Incident Response, Network/App Security)",
-                        "Complete at least 3 practice assessment cycles with standard mock tests",
-                        "Book and sit the official exam at a verified PearsonVUE center"
-                    ]
-                },
-                { 
-                    id: "checklist_portfolio",
-                    step: "Build Proof-of-Work Portfolio", 
-                    detail: "Never hide your knowledge. Create detailed GitHub walk-through write-ups of retired HackTheBox machines, TryHackMe tracks, or custom Wireshark traffic investigations.",
-                    resource: "Write-up Framework Example", url: "https://github.com",
-                    subtasks: [
-                        "Initialize a public repository on GitHub dedicated to security labs",
-                        "Document configuration steps of your Home Lab Windows Domain setup",
-                        "Draft structured analysis notes explaining 3 active pcap stream parses via Wireshark",
-                        "Publish clear remediation guidelines describing why specific flaws exist"
-                    ]
-                },
-                { 
-                    id: "checklist_profile",
-                    step: "Optimize Professional Profile", 
-                    detail: "Ensure your LinkedIn highlights completed home-labs, CTF events (e.g., NaijaSecCon, CyberTalents), and detailed security projects. Use professional titles like 'Aspiring SOC Analyst'.",
-                    resource: "Profile Optimization Best Practices", url: "https://www.linkedin.com",
-                    subtasks: [
-                        "Configure professional profile title focusing on targeted tracks",
-                        "Link your public GitHub portfolio directly in your LinkedIn featured links banner",
-                        "Publish an in-depth breakdown summary showcasing lab experience",
-                        "Engage with the security community via standard CTF writeup shares"
-                    ]
-                },
-                { 
-                    id: "checklist_starter",
-                    step: "Download the Starter Pack", 
-                    detail: "Your all-in-one resource for kickstarting your cybersecurity journey. Access targeted cheat sheets, career maps, templates, and learning guidelines.",
-                    resource: "Launch Starter Pack", url: "https://www.canva.com",
-                    subtasks: [
-                        "Download the interactive Canva resource dashboard pack",
-                        "Bookmark primary directories and study schedules provided in the handbook",
-                        "Map your personal learning metrics to the 3-month exam timeline"
-                    ]
+            const handleCopy = (text) => {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text);
+                } else {
+                    const textArea = document.createElement("textarea");
+                    textArea.value = text;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textArea);
                 }
-            ];
-
-            const jobBoards = [
-                { name: "ALX Career Page", url: "https://careers.alxafrica.com/", icon: "award" },
-                { name: "LinkedIn Jobs", url: "https://www.linkedin.com/jobs/", icon: "linkedin" },
-                { name: "NinjaJobs", url: "https://ninjajobs.org/", icon: "zap" },
-                { name: "Infosec-Jobs.com", url: "https://infosec-jobs.com/", icon: "lock" }
-            ];
-
-            const businessTracks = [
-                {
-                    tier: 'Phase 1: Knowledge-Based (Freelance Hustle)',
-                    desc: 'Capitalize on technical and instructional agility with minimal infrastructure and financial overhead.',
-                    roles: [
-                        { 
-                            t: 'Bug Bounty Professional', 
-                            d: 'Identify security vulnerabilities in public targets via regulated program frameworks like HackerOne or Bugcrowd.',
-                            requirements: 'Average Rate: $159k Equivalent | Top Skills: API Security, OWASP Bug hunting, Burp Suite automation.'
-                        },
-                        { 
-                            t: 'Cyber Content Creator', 
-                            d: 'Monetize high-end educational briefs, blogs, newsletters, and security blueprints for scaling tech audiences.',
-                            requirements: 'Average Rate: $135k Equivalent | Top Skills: Tech Writing, Content management, GTM planning.'
-                        },
-                        { 
-                            t: 'Security Awareness Trainer', 
-                            d: 'Deliver corporate workshops and run interactive social engineering simulations to reduce the risk of human-error breaches.',
-                            requirements: 'Average Rate: $90k Equivalent | Top Skills: Human-factor risk training, ATS platforms, communication.'
-                        },
-                        { 
-                            t: 'Financial Analyst (Tech)', 
-                            d: 'Manage operational budgets, cash runways, cost centers, and seed targets for expanding security systems.',
-                            requirements: 'Average Rate: $110k Equivalent | Top Skills: SaaS metrics, FP&A modeling, Excel.'
-                        },
-                        { 
-                            t: 'Tech Support Lead', 
-                            d: 'Resolve customer SLA matrices, prioritize escalation points, and direct client communications.',
-                            requirements: 'Average Rate: $85k Equivalent | Top Skills: Support workflows, SLA metrics, troubleshooting.'
-                        }
-                    ]
-                },
-                {
-                    tier: 'Phase 2: Specialized Service Agencies & Consultancies',
-                    desc: 'Scale operations by bundling expertise into packaged agency offerings for small to medium enterprises.',
-                    roles: [
-                        { 
-                            t: 'VAPT Retainer Boutique', 
-                            d: 'Provide recurring Vulnerability Assessment & Penetration Testing services to fast-scaling fintechs, banks, or SaaS applications.',
-                            requirements: 'Average Rate: $133k Equivalent | Top Skills: Scrum, Risk management, multi-platform pentesting, client audits.'
-                        },
-                        { 
-                            t: 'GRC Compliance Advisors', 
-                            d: 'Consult corporate organizations to build frameworks compliant with ISO 27001, NDPR/GDPR, and SOC2 standards.',
-                            requirements: 'Average Rate: $145k Equivalent | Top Skills: Legal structures, compliance, security frameworks.'
-                        },
-                        { 
-                            t: 'Managed Customer Success', 
-                            d: 'Act as key customer partners, establishing high retention goals and resolving platform metrics.',
-                            requirements: 'Average Rate: $95k Equivalent | Top Skills: Customer success, retention, product adoption.'
-                        },
-                        { 
-                            t: 'Information Architect', 
-                            d: 'Structure organizational data assets, information flow, hierarchy, and access rules for complex business processes.',
-                            requirements: 'Average Rate: $115k Equivalent | Top Skills: User experience (UX), ontology, data structures.'
-                        },
-                        { 
-                            t: 'Operations Manager / CoS', 
-                            d: 'Oversee internal business processes, standardize SOPs, and support executive resource coordination.',
-                            requirements: 'Average Rate: $110k Equivalent | Top Skills: BizOps, business strategy, executive alignment.'
-                        }
-                    ]
-                },
-                {
-                    tier: 'Phase 3: Productized Solutions & Tech ventures',
-                    desc: 'Build scalable software pipelines, local intelligence arrays, or automated risk scoring applications.',
-                    roles: [
-                        { 
-                            t: 'Compliance Automation SaaS', 
-                            d: 'Construct software platforms that audit cloud server clusters and generate dynamic compliance reports for regulatory frameworks.',
-                            requirements: 'Average Rate: $140k Equivalent | Top Skills: Revenue Operations, Salesforce, automated compliance tools.'
-                        },
-                        { 
-                            t: 'Localized Threat Intelligence Feeds', 
-                            d: 'Collect regional Indicator of Compromise (IoC) data to license as structural telemetry directly to local banks and security ops teams.',
-                            requirements: 'Average Rate: $130k Equivalent | Top Skills: Commercial integration, BD, partner programs.'
-                        },
-                        { 
-                            t: 'Product Management Suite', 
-                            d: 'Steer entire functional roadmaps, coordinate technical updates, and define marketing campaign releases.',
-                            requirements: 'Average Rate: $159k Equivalent | Top Skills: Product roadmap, product strategy, GTM strategy.'
-                        },
-                        { 
-                            t: 'Customer Success Ops SaaS', 
-                            d: 'Build data integration channels to auto-track churn metrics and run automated telemetry scoring systems.',
-                            requirements: 'Average Rate: $125k Equivalent | Top Skills: Gainsight Admin, Churn modeling, data systems.'
-                        },
-                        { 
-                            t: 'Business Analysis Analytics', 
-                            d: 'Formulate predictive performance models using automated system logging and standard procedural frameworks.',
-                            requirements: 'Average Rate: $101k Equivalent | Top Skills: SQL, process mapping, corporate ERP setups.'
-                        }
-                    ]
-                }
-            ];
-
-            // Calculate current checkbox milestones stats
-            const totalSubtasks = checklist.reduce((acc, curr) => acc + curr.subtasks.length, 0);
-            const completedSubtasks = Object.keys(checkedSubtasks).filter(key => checkedSubtasks[key] === true).length;
-            const progressPercent = totalSubtasks > 0 ? Math.round((completedSubtasks / totalSubtasks) * 100) : 0;
-
-            const handleSubtaskToggle = (key) => {
-                setCheckedSubtasks(prev => ({
-                    ...prev,
-                    [key]: !prev[key]
-                }));
+                setCopiedText(text);
+                setTimeout(() => setCopiedText(''), 2500);
             };
+
+            // Quiz logic handler
+            const handleQuizOption = (qId, category) => {
+                setQuizAnswers(prev => ({ ...prev, [qId]: category }));
+            };
+
+            const calculateQuizMatch = () => {
+                const counts = {};
+                Object.values(quizAnswers).forEach(cat => {
+                    counts[cat] = (counts[cat] || 0) + 1;
+                });
+                
+                let topCategory = 'soc-analyst';
+                let maxCount = 0;
+                Object.entries(counts).forEach(([cat, count]) => {
+                    if (count > maxCount) {
+                        maxCount = count;
+                        topCategory = cat;
+                    }
+                });
+
+                const matchedRole = CAREER_ROLES.find(r => r.id === topCategory) || CAREER_ROLES[0];
+                setQuizResult(matchedRole);
+            };
+
+            const filteredRoles = useMemo(() => {
+                return CAREER_ROLES.filter(role => {
+                    const matchesCategory = selectedCategory === 'All' || role.category.includes(selectedCategory);
+                    const matchesSearch = role.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                                          role.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                          role.keySkills.some(s => s.toLowerCase().includes(searchQuery.toLowerCase()));
+                    return matchesCategory && matchesSearch;
+                });
+            }, [selectedCategory, searchQuery]);
 
             return (
-                <div className="min-h-screen relative z-10 flex flex-col bg-slate-50/90 animate-in">
-                    {/* Header */}
-                    <header className="bg-[#002b56] text-white pt-8 pb-14 px-6 text-center relative overflow-hidden shadow-2xl">
-                        <div className="absolute top-0 left-0 w-full h-1.5 flex">
-                            <div className="flex-1 bg-[#05F283]" />
-                            <div className="flex-1 bg-[#564887]" />
-                            <div className="flex-1 bg-[#27DEF2]" />
+                <div className="min-h-screen flex flex-col">
+                    
+                    <!-- Copy Notification Toast -->
+                    {copiedText && (
+                        <div className="fixed bottom-5 right-5 z-50 bg-alx-navy text-white px-4 py-3 rounded-xl shadow-2xl border border-alx-green flex items-center gap-2 animate-in">
+                            <Icon name="check" className="w-5 h-5 text-alx-green" />
+                            <span className="text-xs font-mono font-semibold">Copied to clipboard!</span>
                         </div>
-                        <div className="max-w-4xl mx-auto relative z-10 flex flex-col items-center">
-                            {/* Render the white transparent logo with fallback handler */}
-                            <img 
-                                src="asset/images/alx white tranparent.png" 
-                                alt="ALX Logo" 
-                                className="h-14 md:h-18 object-contain mb-3 mx-auto" 
-                                onError={(e) => { 
-                                    e.target.onerror = null; 
-                                    e.target.src = 'https://placehold.co/180x60/002b56/ffffff?text=ALX+Hub'; 
-                                }} 
-                            />
-                            <span className="text-[9px] md:text-[10px] bg-slate-800/80 text-[#05F283] font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-2">ALX Cybersecurity Hub</span>
-                            <h1 className="text-2xl md:text-4xl font-extrabold tracking-tight text-white">Career &amp; Resources <span className="text-[#05F283]">Master Portal</span></h1>
-                            <p className="text-[10px] md:text-xs text-slate-400 font-bold uppercase tracking-[0.4em] mt-2">TAMBALI {" >>> "} READY TO LAUNCH</p>
-                        </div>
-                    </header>
+                    )}
 
-                    {/* Navigation and Currency Bar */}
-                    <div className="max-w-7xl mx-auto -mt-6 px-4 relative z-30 w-full">
-                        <div className="bg-white rounded-xl shadow-xl p-2.5 flex flex-col lg:flex-row gap-3 items-center justify-between border border-slate-200">
-                            {/* Tabs */}
-                            <nav className="flex flex-wrap gap-1 w-full lg:w-auto justify-center sm:justify-start">
+                    <!-- Navigation Bar -->
+                    <header className="bg-alx-navy text-white sticky top-0 z-40 shadow-xl border-b border-slate-800">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-xl bg-alx-green flex items-center justify-center text-alx-navy font-bold shadow-lg">
+                                    <Icon name="shield" className="w-6 h-6 stroke-[2.5]" />
+                                </div>
+                                <div>
+                                    <h1 className="font-extrabold text-lg sm:text-xl tracking-tight text-white leading-tight flex items-center gap-2">
+                                        ALX <span className="text-alx-green font-mono text-sm sm:text-base">CYBERSECURITY</span>
+                                    </h1>
+                                    <p className="text-[10px] sm:text-xs text-slate-300 font-mono tracking-wider">CAREER & RESOURCE HUB</p>
+                                </div>
+                            </div>
+
+                            <!-- Desktop Nav Items -->
+                            <nav className="hidden lg:flex items-center gap-1 text-xs font-medium">
                                 {[
-                                    { id: 'map', label: 'Career Map', icon: 'trending-up' },
-                                    { id: 'toolkit', label: 'Security Toolkit', icon: 'wrench' },
-                                    { id: 'specialties', label: 'Frontier Specialties', icon: 'brain' },
-                                    { id: 'checklist', label: 'Success Checklist', icon: 'check-square' },
-                                    { id: 'benchmarks', label: 'Job Boards & Pathfinder', icon: 'briefcase' }
-                                ].map((tab) => (
+                                    { id: 'pathways', label: 'Career Pathways', icon: 'compass' },
+                                    { id: 'salary', label: 'Salary & Trends', icon: 'trending-up' },
+                                    { id: 'tools', label: 'Tools & Certs', icon: 'wrench' },
+                                    { id: 'quiz', label: 'Skill Matcher', icon: 'brain' },
+                                    { id: 'checklist', label: 'Portfolio Builder', icon: 'check-square' }
+                                ].map(tab => (
                                     <button
                                         key={tab.id}
                                         onClick={() => setActiveTab(tab.id)}
-                                        className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${activeTab === tab.id ? 'bg-[#002b56] text-white shadow-md' : 'text-slate-600 hover:bg-slate-50'}`}
+                                        className={`px-3.5 py-2 rounded-lg flex items-center gap-2 transition-all ${
+                                            activeTab === tab.id 
+                                                ? 'bg-alx-green text-alx-navy font-bold shadow-sm' 
+                                                : 'text-slate-300 hover:text-white hover:bg-slate-800/80'
+                                        }`}
                                     >
-                                        <Icon name={tab.icon} size={14} />
-                                        {tab.label}
+                                        <Icon name={tab.icon} className="w-4 h-4" />
+                                        <span>{tab.label}</span>
                                     </button>
                                 ))}
                             </nav>
 
-                            {/* Currency Filter */}
-                            <div className="flex items-center gap-2 bg-slate-100 p-1 rounded-lg border border-slate-200">
-                                <button 
-                                    onClick={() => setCurrency('NGN')} 
-                                    className={`px-3 py-1 text-[10px] font-bold rounded-md transition-all ${currency === 'NGN' ? 'bg-[#002b56] text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+                            <a 
+                                href="https://www.alxafrica.com" 
+                                target="_blank" 
+                                rel="noreferrer" 
+                                className="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-alx-green text-xs font-mono font-semibold border border-slate-700 flex items-center gap-1.5 transition-all"
+                            >
+                                <span>ALX Main</span>
+                                <Icon name="external" className="w-3.5 h-3.5" />
+                            </a>
+                        </div>
+
+                        <!-- Mobile Tab Bar Bar -->
+                        <div className="lg:hidden flex overflow-x-auto px-2 py-1.5 bg-alx-dark border-t border-slate-800 gap-1 text-xs font-mono scrollbar-none">
+                            {[
+                                { id: 'pathways', label: 'Pathways' },
+                                { id: 'salary', label: 'Salaries' },
+                                { id: 'tools', label: 'Tools' },
+                                { id: 'quiz', label: 'Quiz' },
+                                { id: 'checklist', label: 'Checklist' }
+                            ].map(tab => (
+                                <button
+                                    key={tab.id}
+                                    onClick={() => setActiveTab(tab.id)}
+                                    className={`px-3 py-1.5 rounded-md whitespace-nowrap transition-colors ${
+                                        activeTab === tab.id ? 'bg-alx-green text-alx-navy font-bold' : 'text-slate-300'
+                                    }`}
                                 >
-                                    Nigeria (₦)
+                                    {tab.label}
                                 </button>
-                                <button 
-                                    onClick={() => setCurrency('USD')} 
-                                    className={`px-3 py-1 text-[10px] font-bold rounded-md transition-all ${currency === 'USD' ? 'bg-[#002b56] text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
-                                >
-                                    Global ($)
-                                </button>
+                            ))}
+                        </div>
+                    </header>
+
+                    <!-- Hero Banner -->
+                    <section className="gradient-banner text-white py-12 px-4 sm:px-6 lg:px-8 border-b border-slate-800 relative overflow-hidden">
+                        <div className="max-w-7xl mx-auto relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
+                            <div className="max-w-2xl space-y-4">
+                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-badge text-alx-green text-xs font-mono">
+                                    <span className="w-2 h-2 rounded-full bg-alx-green animate-ping"></span>
+                                    <span>2026 Enterprise Security Roadmap</span>
+                                </div>
+                                <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                                    Empowering Africa's Next Generation of <span className="text-alx-green">Cyber Defenders</span>
+                                </h2>
+                                <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
+                                    Navigate specialized technical tracks, audit real-world salary structures, prepare for industry certifications, and build an employer-ready security portfolio.
+                                </p>
+                            </div>
+
+                            <!-- Quick Stat Counters -->
+                            <div className="grid grid-cols-2 gap-3 sm:gap-4 font-mono">
+                                <div className="p-4 rounded-xl glass-badge border border-white/10">
+                                    <div className="text-2xl font-black text-alx-green">$3.5M+</div>
+                                    <div className="text-[11px] text-slate-300 mt-0.5">Global Talent Gap</div>
+                                </div>
+                                <div className="p-4 rounded-xl glass-badge border border-white/10">
+                                    <div className="text-2xl font-black text-white">5+ Tracks</div>
+                                    <div className="text-[11px] text-slate-300 mt-0.5">Defensive to DevSecOps</div>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    </section>
 
-                    {/* Content Display Engine */}
-                    <main className="max-w-7xl mx-auto px-4 py-8 flex-1 w-full tab-content relative z-10">
+                    <main className="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
                         
-                        {/* Tab 1: Career Map */}
-                        {activeTab === 'map' && (
-                            <div className="space-y-6 animate-in">
-                                {careerData.map((lvl, idx) => (
-                                    <div key={idx} className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
-                                        <div className="border-b border-slate-100 pb-3 mb-4">
-                                            <h3 className="text-base md:text-lg font-bold text-[#002b56]">{lvl.level}</h3>
-                                            <p className="text-xs text-slate-400 mt-0.5">{lvl.desc}</p>
-                                        </div>
-                                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                                            {lvl.tracks.map((track, tIdx) => (
-                                                <div key={tIdx} className={`p-4 rounded-2xl border-2 ${track.color} bg-slate-50/50 flex flex-col justify-between`}>
-                                                    <div>
-                                                        <div className="flex items-center gap-2 mb-3">
-                                                            <Icon name={track.icon} size={16} className="text-[#564887]" />
-                                                            <h4 className="font-bold text-xs text-slate-700 uppercase tracking-wider">{track.name}</h4>
-                                                        </div>
-                                                        <div className="space-y-1">
-                                                            {track.roles.map((role, rIdx) => (
-                                                                <RoleItem 
-                                                                    key={rIdx} 
-                                                                    title={role.title} 
-                                                                    desc={role.desc} 
-                                                                    salaries={role.salaries} 
-                                                                    currency={currency}
-                                                                    certs={role.certs}
-                                                                />
-                                                            ))}
-                                                        </div>
-                                                    </div>
-                                                    <div className="mt-4 pt-3 border-t border-slate-200 text-[11px] text-slate-500">
-                                                        <strong>Core Certifications:</strong> {track.certs}
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-
-                        {/* Tab 2: Security Toolkit */}
-                        {activeTab === 'toolkit' && (
-                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in">
-                                {Object.keys(toolkit).map((catName) => (
-                                    <div key={catName} className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
-                                        <h3 className="text-sm font-bold text-[#002b56] mb-4 flex items-center gap-2 pb-2 border-b border-slate-100">
-                                            <Icon name="wrench" size={14} className="text-[#564887]" />
-                                            {catName}
-                                        </h3>
-                                        <div className="space-y-3">
-                                            {toolkit[catName].map((tool, tIdx) => (
-                                                <a href={tool.url} target="_blank" rel="noreferrer" key={tIdx} className="p-3 rounded-xl border border-slate-100 hover:border-[#05F283] transition-all bg-slate-50/50 flex flex-col justify-between group">
-                                                    <div>
-                                                        <div className="flex justify-between items-center mb-1">
-                                                            <span className="font-bold text-xs text-slate-700 group-hover:text-[#002b56]">{tool.name}</span>
-                                                            <span className="text-[9px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full font-bold uppercase shrink-0">
-                                                                {tool.category}
-                                                            </span>
-                                                        </div>
-                                                        <p className="text-[11px] text-slate-400 leading-relaxed mt-1">{tool.desc}</p>
-                                                    </div>
-                                                </a>
-                                            ))}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-
-                        {/* Tab 3: Frontier Specialties (Business & Freelance Tracks) */}
-                        {activeTab === 'specialties' && (
-                            <div className="space-y-6 animate-in">
-                                {businessTracks.map((phase, pIdx) => (
-                                    <div key={pIdx} className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
-                                        <div className="border-b border-slate-100 pb-2 mb-4">
-                                            <h3 className="text-base font-bold text-[#564887] flex items-center gap-2">
-                                                <Icon name="brain" size={18} className="text-purple-500" />
-                                                {phase.tier}
-                                            </h3>
-                                            <p className="text-xs text-slate-400 mt-1">{phase.desc}</p>
-                                        </div>
-                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                            {phase.roles.map((bizRole, rIdx) => (
-                                                <div key={rIdx} className="p-4 rounded-xl border border-slate-100 bg-slate-50/30 border-l-4 border-l-[#002b56] standard-card transition-all flex flex-col justify-between">
-                                                    <div>
-                                                        <h4 className="font-bold text-xs text-[#002b56] mb-1.5 uppercase tracking-wider">{bizRole.t}</h4>
-                                                        <p className="text-[11px] text-slate-500 leading-relaxed font-medium mb-3">{bizRole.d}</p>
-                                                    </div>
-                                                    <div className="mt-2 pt-2 border-t border-slate-200/50">
-                                                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Key Operational Path:</span>
-                                                        <p className="text-[10px] text-slate-600 font-medium italic">{bizRole.requirements}</p>
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-
-                        {/* Tab 4: Success Checklist (Expanded & Interactive) */}
-                        {activeTab === 'checklist' && (
-                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in">
-                                <div className="lg:col-span-2 space-y-4">
+                        <!-- TAB 1: CAREER PATHWAYS -->
+                        {activeTab === 'pathways' && (
+                            <div className="space-y-8 animate-in">
+                                <!-- Search and Category Filters -->
+                                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
                                     
-                                    {/* Interactive Progress Meter */}
-                                    <div className="bg-[#002b56] text-white p-5 rounded-2xl shadow-md border border-slate-800">
-                                        <div className="flex justify-between items-center mb-2">
-                                            <h4 className="font-bold text-xs tracking-wider text-[#05F283] uppercase">Interactive Progress Tracker</h4>
-                                            <span className="text-xs font-bold">{progressPercent}% Completed</span>
+                                    <div className="relative flex-grow max-w-md">
+                                        <Icon name="search" className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                                        <input 
+                                            type="text" 
+                                            placeholder="Search roles, skills (e.g., SIEM, Burp, AWS)..." 
+                                            value={searchQuery}
+                                            onChange={(e) => setSearchQuery(e.target.value)}
+                                            className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-alx-navy transition-colors font-medium"
+                                        />
+                                    </div>
+
+                                    <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none text-xs font-medium">
+                                        {['All', 'Defensive', 'Offensive', 'Engineering', 'Governance'].map(cat => (
+                                            <button
+                                                key={cat}
+                                                onClick={() => setSelectedCategory(cat)}
+                                                className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-all ${
+                                                    selectedCategory === cat 
+                                                        ? 'bg-alx-navy text-white font-bold' 
+                                                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                                }`}
+                                            >
+                                                {cat}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <!-- Role Cards Grid -->
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    {filteredRoles.map((role) => {
+                                        const isExpanded = expandedRole === role.id;
+                                        return (
+                                            <div 
+                                                key={role.id}
+                                                className={`standard-card bg-white rounded-2xl p-6 flex flex-col justify-between transition-all ${
+                                                    isExpanded ? 'ring-2 ring-alx-navy' : ''
+                                                }`}
+                                            >
+                                                <div className="space-y-4">
+                                                    <div className="flex items-start justify-between gap-2">
+                                                        <span className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-bold border ${role.badgeColor}`}>
+                                                            {role.category}
+                                                        </span>
+                                                        <span className="text-[11px] font-mono text-slate-500 font-semibold">{role.level}</span>
+                                                    </div>
+
+                                                    <div>
+                                                        <h3 className="text-lg font-bold text-alx-navy">{role.title}</h3>
+                                                        <p className="text-slate-600 text-xs mt-2 leading-relaxed">{role.description}</p>
+                                                    </div>
+
+                                                    <!-- Skills Chips -->
+                                                    <div className="flex flex-wrap gap-1.5 pt-1">
+                                                        {role.keySkills.slice(0, 4).map(skill => (
+                                                            <span key={skill} className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-mono font-medium">
+                                                                {skill}
+                                                            </span>
+                                                        ))}
+                                                    </div>
+                                                </div>
+
+                                                <!-- Card Expandable Details -->
+                                                <div className="pt-5 mt-5 border-t border-slate-100 space-y-4">
+                                                    <div className="flex items-center justify-between text-xs font-mono">
+                                                        <span className="text-slate-500">Remote Salary:</span>
+                                                        <span className="font-bold text-emerald-700">{role.salary.remote}</span>
+                                                    </div>
+
+                                                    <button
+                                                        onClick={() => setExpandedRole(isExpanded ? null : role.id)}
+                                                        className="w-full py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-alx-navy font-semibold text-xs flex items-center justify-center gap-2 border border-slate-200 transition-colors"
+                                                    >
+                                                        <span>{isExpanded ? 'Hide Role Roadmap' : 'Explore Full Career Breakdown'}</span>
+                                                        <Icon name="chevronDown" className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                                                    </button>
+
+                                                    {isExpanded && (
+                                                        <div className="pt-3 border-t border-slate-200 space-y-4 text-xs animate-in">
+                                                            <div>
+                                                                <h4 className="font-bold text-alx-navy font-mono uppercase text-[11px] mb-1.5">Core Responsibilities</h4>
+                                                                <ul className="space-y-1 text-slate-700 list-disc list-inside">
+                                                                    {role.responsibilities.map((resp, i) => (
+                                                                        <li key={i}>{resp}</li>
+                                                                    ))}
+                                                                </ul>
+                                                            </div>
+
+                                                            <div>
+                                                                <h4 className="font-bold text-alx-navy font-mono uppercase text-[11px] mb-1.5">Recommended Certifications</h4>
+                                                                <div className="flex flex-wrap gap-1">
+                                                                    {role.certs.map(c => (
+                                                                        <span key={c} className="px-2 py-1 rounded bg-blue-50 text-blue-800 text-[10px] font-mono font-semibold border border-blue-200">
+                                                                            {c}
+                                                                        </span>
+                                                                    ))}
+                                                                </div>
+                                                            </div>
+
+                                                            <div>
+                                                                <h4 className="font-bold text-alx-navy font-mono uppercase text-[11px] mb-1.5">Recommended Practical Labs</h4>
+                                                                <div className="flex flex-wrap gap-1">
+                                                                    {role.labs.map(l => (
+                                                                        <span key={l} className="px-2 py-1 rounded bg-emerald-50 text-emerald-800 text-[10px] font-mono font-semibold border border-emerald-200">
+                                                                            {l}
+                                                                        </span>
+                                                                    ))}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        )}
+
+                        {activeTab === 'salary' && (
+                            <div className="space-y-8 animate-in max-w-5xl mx-auto">
+                                <div className="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-slate-200 space-y-6">
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-6">
+                                        <div>
+                                            <h3 className="text-2xl font-extrabold text-alx-navy">Global Cybersecurity Salary Estimator</h3>
+                                            <p className="text-xs sm:text-sm text-slate-600 mt-1">Select a market region to compare compensation benchmarks across roles.</p>
                                         </div>
-                                        <div className="w-full bg-slate-800 rounded-full h-2">
-                                            <div className="bg-[#05F283] h-2 rounded-full transition-all duration-500" style={{ width: `${progressPercent}%` }} />
+
+                                        <div className="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 font-mono text-xs font-semibold">
+                                            {[
+                                                { id: 'africa', label: 'African Markets' },
+                                                { id: 'remote', label: 'Remote / Global' },
+                                                { id: 'us', label: 'North America / EU' }
+                                            ].map(r => (
+                                                <button
+                                                    key={r.id}
+                                                    onClick={() => setSalaryRegion(r.id)}
+                                                    className={`px-3 py-1.5 rounded-lg transition-all ${
+                                                        salaryRegion === r.id ? 'bg-alx-navy text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                                                    }`}
+                                                >
+                                                    {r.label}
+                                                </button>
+                                            ))}
                                         </div>
-                                        <p className="text-[10px] text-slate-300 mt-2 italic leading-relaxed">
-                                            {progressPercent === 100 ? "🎉 Congratulations! You have fully set up your portfolio foundations. You are ready to launch!" : "Check off items below as you execute them to track your progress in real-time."}
+                                    </div>
+
+                                    <!-- Salary Comparison Table -->
+                                    <div className="overflow-x-auto">
+                                        <table className="w-full text-left text-xs sm:text-sm border-collapse">
+                                            <thead>
+                                                <tr className="border-b border-slate-200 font-mono text-slate-500 uppercase text-[11px]">
+                                                    <th className="py-3 px-4 font-bold">Role Title</th>
+                                                    <th className="py-3 px-4 font-bold">Category</th>
+                                                    <th className="py-3 px-4 font-bold">Level</th>
+                                                    <th className="py-3 px-4 font-bold text-right">Estimated Range ({salaryRegion.toUpperCase()})</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-slate-100 font-medium text-slate-800">
+                                                {CAREER_ROLES.map(role => (
+                                                    <tr key={role.id} className="hover:bg-slate-50/80 transition-colors">
+                                                        <td className="py-4 px-4 font-bold text-alx-navy">{role.title}</td>
+                                                        <td className="py-4 px-4">
+                                                            <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${role.badgeColor}`}>
+                                                                {role.category}
+                                                            </span>
+                                                        </td>
+                                                        <td className="py-4 px-4 font-mono text-xs text-slate-500">{role.level}</td>
+                                                        <td className="py-4 px-4 text-right font-mono font-extrabold text-emerald-700">
+                                                            {role.salary[salaryRegion]}
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Emerging Cybersecurity Trends Grid -->
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    <div className="bg-white p-6 rounded-2xl border border-slate-200 space-y-3">
+                                        <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-800 flex items-center justify-center font-bold">
+                                            <Icon name="shield" />
+                                        </div>
+                                        <h4 className="font-bold text-alx-navy text-sm">Zero Trust Architecture (ZTA)</h4>
+                                        <p className="text-slate-600 text-xs leading-relaxed">
+                                            "Never Trust, Always Verify" is replacing traditional perimeter defenses with continuous identity authentication and micro-segmentation.
                                         </p>
                                     </div>
 
-                                    {checklist.map((item, cIdx) => (
-                                        <div key={cIdx} className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex gap-4 items-start">
-                                            <div className="p-2 bg-emerald-50 text-emerald-500 rounded-xl mt-0.5">
-                                                <Icon name="check-circle" size={18} />
+                                    <div className="bg-white p-6 rounded-2xl border border-slate-200 space-y-3">
+                                        <div className="w-9 h-9 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center font-bold">
+                                            <Icon name="brain" />
+                                        </div>
+                                        <h4 className="font-bold text-alx-navy text-sm">AI-Powered Threat Detection</h4>
+                                        <p className="text-slate-600 text-xs leading-relaxed">
+                                            SOCs leverage machine learning models for automated log anomaly detection, automated triage, and phishing pattern recognition.
+                                        </p>
+                                    </div>
+
+                                    <div className="bg-white p-6 rounded-2xl border border-slate-200 space-y-3">
+                                        <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
+                                            <Icon name="zap" />
+                                        </div>
+                                        <h4 className="font-bold text-alx-navy text-sm">Shift-Left DevSecOps</h4>
+                                        <p className="text-slate-600 text-xs leading-relaxed">
+                                            Organizations integrate static security scanners directly into GitHub workflows to catch vulnerabilities before production deployment.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {activeTab === 'tools' && (
+                            <div className="space-y-8 animate-in max-w-6xl mx-auto">
+                                <div className="text-center max-w-2xl mx-auto space-y-2">
+                                    <h3 className="text-2xl font-extrabold text-alx-navy">Core Tools & Certification Matrix</h3>
+                                    <p className="text-slate-600 text-xs sm:text-sm">
+                                        Master industry-standard security tools and align your learning path with credential standards.
+                                    </p>
+                                </div>
+
+                                <!-- Tools Grid -->
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    {TOOLS_DATA.map((tool, idx) => (
+                                        <div key={idx} className="standard-card bg-white p-6 rounded-2xl flex flex-col justify-between space-y-4">
+                                            <div className="space-y-2">
+                                                <div className="flex items-center justify-between">
+                                                    <span className="px-2.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[10px] font-bold">
+                                                        {tool.category}
+                                                    </span>
+                                                    <span className="text-[10px] font-mono text-slate-500">{tool.level}</span>
+                                                </div>
+                                                <h4 className="font-bold text-alx-navy text-base">{tool.name}</h4>
+                                                <p className="text-slate-600 text-xs leading-relaxed">{tool.desc}</p>
                                             </div>
-                                            <div className="space-y-3 flex-1">
-                                                <div>
-                                                    <h4 className="font-bold text-xs md:text-sm text-[#002b56]">{item.step}</h4>
-                                                    <p className="text-[11px] md:text-xs text-slate-500 leading-relaxed mt-0.5">{item.detail}</p>
-                                                </div>
 
-                                                {/* Sub-tasks interactive checklist section */}
-                                                <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-100 space-y-2">
-                                                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Action Items:</span>
-                                                    {item.subtasks.map((sub, sIdx) => {
-                                                        const taskKey = `${item.step}-${sIdx}`;
-                                                        const isChecked = checkedSubtasks[taskKey] || false;
-                                                        return (
-                                                            <div key={sIdx} className="flex items-start gap-2.5 py-1">
-                                                                <input 
-                                                                    type="checkbox" 
-                                                                    id={taskKey} 
-                                                                    checked={isChecked} 
-                                                                    onChange={() => handleSubtaskToggle(taskKey)}
-                                                                    className="mt-0.5 h-3.5 w-3.5 rounded border-slate-300 text-[#002b56] focus:ring-[#002b56] cursor-pointer"
-                                                                />
-                                                                <label 
-                                                                    htmlFor={taskKey} 
-                                                                    className={`text-[10px] md:text-[11px] font-medium leading-tight cursor-pointer transition-colors ${isChecked ? 'text-slate-400 line-through' : 'text-slate-600'}`}
-                                                                >
-                                                                    {sub}
-                                                                </label>
-                                                            </div>
-                                                        );
-                                                    })}
-                                                </div>
-
-                                                <a href={item.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 bg-slate-100 text-slate-600 hover:bg-[#002b56] hover:text-white px-2.5 py-1 rounded text-[10px] font-semibold transition-all">
-                                                    {item.resource || "View Resource Link"} <Icon name="external-link" size={8} />
+                                            <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+                                                <a 
+                                                    href={tool.link} 
+                                                    target="_blank" 
+                                                    rel="noreferrer" 
+                                                    className="text-xs font-mono font-bold text-alx-navy hover:text-alx-accent flex items-center gap-1"
+                                                >
+                                                    <span>Official Docs / Lab</span>
+                                                    <Icon name="external" className="w-3.5 h-3.5" />
                                                 </a>
+                                                <button 
+                                                    onClick={() => handleCopy(tool.link)} 
+                                                    className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600"
+                                                    title="Copy link"
+                                                >
+                                                    <Icon name="copy" className="w-3.5 h-3.5" />
+                                                </button>
                                             </div>
                                         </div>
                                     ))}
                                 </div>
-                                
-                                {/* Right Hand Blueprint Overviews */}
-                                <div className="space-y-6">
-                                    <div className="bg-gradient-to-br from-[#564887] to-[#002b56] text-white p-6 rounded-3xl shadow-md h-fit">
-                                        <h4 className="font-bold text-xs mb-2 flex items-center gap-2 uppercase tracking-wider text-[#05F283]">
-                                            <Icon name="rocket" size={14} /> Operational Baseline
-                                        </h4>
-                                        <p className="text-[11px] text-slate-300 leading-relaxed">
-                                            Start with home projects first. Simulating realistic corporate IT environments on local virtualization configurations is the fastest way to demonstrate practical knowledge to employers.
-                                        </p>
+                            </div>
+                        )}
+
+                        {activeTab === 'quiz' && (
+                            <div className="max-w-3xl mx-auto space-y-8 animate-in">
+                                <div className="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-slate-200 space-y-6">
+                                    <div className="text-center space-y-2 border-b border-slate-100 pb-6">
+                                        <div className="inline-flex p-2 rounded-2xl bg-alx-lightGreen text-alx-navy font-bold">
+                                            <Icon name="brain" className="w-6 h-6" />
+                                        </div>
+                                        <h3 className="text-2xl font-extrabold text-alx-navy">Cybersecurity Career Matcher</h3>
+                                        <p className="text-xs sm:text-sm text-slate-600">Answer 3 quick questions to discover which security path best aligns with your strengths.</p>
                                     </div>
-                                    <div className="bg-slate-900 text-white p-6 rounded-3xl shadow-md h-fit border border-slate-800">
-                                        <h4 className="font-bold text-xs mb-3 uppercase tracking-wider text-teal-400 flex items-center gap-1.5">
-                                            <Icon name="book" size={14} /> Home Lab Blueprints
-                                        </h4>
-                                        <ul className="space-y-2.5 text-[11px] text-slate-300">
-                                            <li className="flex gap-2"><Icon name="chevron-right" size={10} className="text-[#05F283] mt-1 shrink-0" /> Host Metasploitable targets internally.</li>
-                                            <li className="flex gap-2"><Icon name="chevron-right" size={10} className="text-[#05F283] mt-1 shrink-0" /> Set up an active Active Directory Domain Services environment.</li>
-                                            <li className="flex gap-2"><Icon name="chevron-right" size={10} className="text-[#05F283] mt-1 shrink-0" /> Use Wazuh SIEM to analyze host security events.</li>
-                                        </ul>
-                                    </div>
+
+                                    {!quizResult ? (
+                                        <div className="space-y-8">
+                                            {QUIZ_QUESTIONS.map((q, idx) => (
+                                                <div key={q.id} className="space-y-3">
+                                                    <h4 className="font-bold text-alx-navy text-sm sm:text-base">
+                                                        <span className="font-mono text-alx-accent mr-2">Q{idx + 1}.</span>
+                                                        {q.question}
+                                                    </h4>
+                                                    <div className="grid grid-cols-1 gap-2.5">
+                                                        {q.options.map((opt, optIdx) => {
+                                                            const isSelected = quizAnswers[q.id] === opt.category;
+                                                            return (
+                                                                <button
+                                                                    key={optIdx}
+                                                                    onClick={() => handleQuizOption(q.id, opt.category)}
+                                                                    className={`quiz-option text-left p-3.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between transition-all ${
+                                                                        isSelected 
+                                                                            ? 'border-alx-navy bg-slate-50 font-semibold text-alx-navy ring-1 ring-alx-navy' 
+                                                                            : 'border-slate-200 text-slate-700'
+                                                                    }`}
+                                                                >
+                                                                    <span>{opt.text}</span>
+                                                                    {isSelected && <Icon name="check" className="w-4 h-4 text-alx-navy flex-shrink-0" />}
+                                                                </button>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                </div>
+                                            ))}
+
+                                            <button
+                                                onClick={calculateQuizMatch}
+                                                disabled={Object.keys(quizAnswers).length < QUIZ_QUESTIONS.length}
+                                                className={`w-full py-3.5 rounded-xl font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2 ${
+                                                    Object.keys(quizAnswers).length === QUIZ_QUESTIONS.length
+                                                        ? 'bg-alx-navy hover:bg-alx-dark text-white'
+                                                        : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                                                }`}
+                                            >
+                                                <span>Generate My Custom Career Match</span>
+                                                <Icon name="zap" className="w-4 h-4" />
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <div className="space-y-6 text-center animate-in">
+                                            <div className="p-6 rounded-2xl bg-alx-lightGreen border border-alx-green space-y-3">
+                                                <span className="text-xs font-mono font-bold uppercase tracking-wider text-alx-navy">Your Top Matched Path</span>
+                                                <h4 className="text-2xl font-extrabold text-alx-navy">{quizResult.title}</h4>
+                                                <p className="text-slate-700 text-xs sm:text-sm leading-relaxed max-w-xl mx-auto">{quizResult.description}</p>
+                                            </div>
+
+                                            <div className="flex flex-wrap gap-2 justify-center">
+                                                {quizResult.keySkills.map(s => (
+                                                    <span key={s} className="px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-mono font-semibold">
+                                                        {s}
+                                                    </span>
+                                                ))}
+                                            </div>
+
+                                            <div className="pt-4 flex gap-3 justify-center">
+                                                <button
+                                                    onClick={() => setQuizResult(null)}
+                                                    className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs font-mono"
+                                                >
+                                                    Retake Quiz
+                                                </button>
+                                                <button
+                                                    onClick={() => {
+                                                        setActiveTab('pathways');
+                                                        setExpandedRole(quizResult.id);
+                                                    }}
+                                                    className="px-5 py-2.5 rounded-xl bg-alx-navy hover:bg-alx-dark text-white font-semibold text-xs font-mono shadow-md"
+                                                >
+                                                    View Detailed Roadmap
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         )}
 
-                        {/* Tab 5: Job Boards & Pathfinder */}
-                        {activeTab === 'benchmarks' && (
-                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in">
-                                <div className="lg:col-span-2 space-y-6">
-                                    <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
-                                        <h3 className="text-base font-bold text-[#002b56] mb-4 flex items-center gap-2">
-                                            <Icon name="briefcase" size={16} /> Cyber Ecosystem Jobs Directories
-                                        </h3>
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                            {jobBoards.map((jb, jIdx) => (
-                                                <a key={jIdx} href={jb.url} target="_blank" rel="noreferrer" className="flex items-center justify-between p-3 rounded-xl border border-slate-100 bg-slate-50 hover:bg-slate-100/80 transition-all group">
-                                                    <div className="flex items-center gap-3">
-                                                        <div className="p-2 bg-slate-100 text-slate-600 rounded-lg group-hover:bg-[#002b56] group-hover:text-white transition-colors">
-                                                            <Icon name={jb.icon} size={14} />
-                                                        </div>
-                                                        <h4 className="font-bold text-xs text-[#002b56]">{jb.name}</h4>
-                                                    </div>
-                                                    <Icon name="chevron-right" size={12} className="text-slate-400 group-hover:translate-x-0.5 transition-transform" />
-                                                </a>
-                                            ))}
+                        {activeTab === 'checklist' && (
+                            <div className="max-w-3xl mx-auto space-y-8 animate-in">
+                                <div className="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-slate-200 space-y-6">
+                                    <div className="flex items-center justify-between border-b border-slate-100 pb-6">
+                                        <div>
+                                            <h3 className="text-2xl font-extrabold text-alx-navy">Portfolio & CV Readiness Checklist</h3>
+                                            <p className="text-xs sm:text-sm text-slate-600 mt-1">Track essential action items to make your GitHub and CV stand out to security recruiters.</p>
+                                        </div>
+                                        <div className="text-right font-mono">
+                                            <div className="text-xl font-black text-alx-navy">{completedTasks.length} / {CHECKLIST_ITEMS.length}</div>
+                                            <div className="text-[10px] text-slate-500 font-semibold">Completed</div>
                                         </div>
                                     </div>
 
-                                    {/* Local Business Reality Notice */}
-                                    <div className="bg-slate-900 text-slate-100 p-6 rounded-3xl border border-slate-800 relative overflow-hidden">
-                                        <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500 opacity-5 rounded-full -mr-16 -mt-16"></div>
-                                        <h4 className="font-bold text-xs text-indigo-400 mb-2 uppercase tracking-widest flex items-center gap-1.5">
-                                            <Icon name="alert-circle" size={14} /> Local Ecosystem Realities
-                                        </h4>
-                                        <p className="text-[11px] text-slate-400 leading-relaxed">
-                                            While remote global opportunities allow for direct USD compensation structures, local business benchmarks remain tied to regional guidelines. Less than 5% of regional tech organizations pay above ₦15 million annually, even at director or executive levels. The vast majority of mid-to-senior security operations roles scale reliably within the ₦5M - ₦8M range.
-                                        </p>
+                                    <!-- Progress Bar -->
+                                    <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                        <div 
+                                            className="h-full bg-alx-green transition-all duration-500 rounded-full"
+                                            style={{ width: `${(completedTasks.length / CHECKLIST_ITEMS.length) * 100}%` }}
+                                        ></div>
                                     </div>
-                                </div>
-                                <div>
-                                    <PathfinderQuiz />
+
+                                    <!-- Checklist Tasks -->
+                                    <div className="space-y-3">
+                                        {CHECKLIST_ITEMS.map(item => {
+                                            const isDone = completedTasks.includes(item.id);
+                                            return (
+                                                <div 
+                                                    key={item.id}
+                                                    onClick={() => toggleTask(item.id)}
+                                                    className={`p-4 rounded-2xl border cursor-pointer flex items-start gap-3 transition-all ${
+                                                        isDone 
+                                                            ? 'bg-slate-50/80 border-slate-200 opacity-80' 
+                                                            : 'bg-white border-slate-200 hover:border-alx-navy shadow-sm'
+                                                    }`}
+                                                >
+                                                    <div className={`w-5 h-5 rounded-md flex items-center justify-center mt-0.5 transition-colors ${
+                                                        isDone ? 'bg-alx-navy text-white' : 'border border-slate-300'
+                                                    }`}>
+                                                        {isDone && <Icon name="check" className="w-3.5 h-3.5 stroke-[3]" />}
+                                                    </div>
+                                                    <span className={`text-xs sm:text-sm leading-relaxed font-medium ${
+                                                        isDone ? 'line-through text-slate-400' : 'text-slate-800'
+                                                    }`}>
+                                                        {item.text}
+                                                    </span>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
                                 </div>
                             </div>
                         )}
+
                     </main>
 
-                    {/* Footer Alignment */}
-                    <footer className="bg-slate-900 text-slate-500 text-center py-6 text-[10px] border-t border-slate-800 tracking-wider font-semibold relative z-10">
-                        &copy; 2026 ALX CYBERSECURITY CAREER INSIGHT HUB &bull; REGIONAL ECOSYSTEM &amp; STRATEGY PORTAL
+                    <!-- Footer -->
+                    <footer className="bg-alx-navy text-slate-400 border-t border-slate-800 py-8 px-4 text-center text-xs font-mono">
+                        <div className="max-w-7xl mx-auto space-y-2">
+                            <p className="text-slate-300">© 2026 ALX Cybersecurity Career Portal. Built for African Tech Learners & Global Security Scholars.</p>
+                            <p className="text-slate-500 text-[11px]">Designed with responsive React & Tailwind CSS.</p>
+                        </div>
                     </footer>
                 </div>
             );
-        };
+        }
 
         const root = ReactDOM.createRoot(document.getElementById('root'));
         root.render(<App />);
