@@ -52,6 +52,28 @@
 
         .highlight-box { background: #f1f5f9; padding: 25px; border-radius: 12px; border-left: 6px solid #002b56; }
         .slide-number { position: absolute; bottom: 30px; right: 40px; font-size: 14px; color: #94a3b8; font-weight: 700; }
+        .risk-visual { height: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 24px; background: linear-gradient(135deg, #002b56, #564887); }
+        .risk-visual div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border-radius: 10px; background: rgba(255,255,255,0.08); color: #fff; font-weight: 700; font-size: 18px; }
+        .risk-visual i { color: #05F283; font-size: 36px; }
+
+        /* Utility classes used in markup (no Tailwind on this page) */
+        .mt-2 { margin-top: 0.5rem; } .mt-4 { margin-top: 1rem; } .mt-6 { margin-top: 1.5rem; }
+        .text-sm { font-size: 15px !important; } .italic { font-style: italic; }
+
+        /* Responsive: let slides fit narrow screens */
+        @media (max-width: 1320px) {
+            body { padding: 20px 10px; gap: 20px; }
+            .slide-container { width: 100%; max-width: 1280px; height: auto; min-height: 720px; padding: 40px 24px; }
+        }
+        @media (max-width: 800px) {
+            .slide-container { min-height: 0; }
+            .two-column { grid-template-columns: 1fr; }
+            .tiled-content { flex-direction: column; }
+            .slide-container h1 { font-size: 40px; }
+            .section-title-layout h2 { font-size: 32px; }
+            .slide-container .slide-title { font-size: 26px; }
+            .table-layout { overflow-x: auto; }
+        }
     </style>
 </head>
 <body>
@@ -201,7 +223,12 @@
                 </ul>
             </div>
             <div class="image-wrapper">
-                <img src="http://googleusercontent.com/image_collection/image_retrieval/14299863486337839352" alt="Risk assessment data visualization">
+                <div class="risk-visual" role="img" aria-label="Risk assessment cycle: identify, assess, evaluate, monitor">
+                    <div><i class="fa-solid fa-magnifying-glass"></i><span>Identify</span></div>
+                    <div><i class="fa-solid fa-flask"></i><span>Assess</span></div>
+                    <div><i class="fa-solid fa-filter"></i><span>Evaluate</span></div>
+                    <div><i class="fa-solid fa-eye"></i><span>Monitor</span></div>
+                </div>
             </div>
         </div>
     </div>
